@@ -21,7 +21,7 @@ jobs:
       - run: pip install pytest
       - name: Validate problems.json
         run: python tools/check_problems.py
-      - name: JS tests (src/parser.js)
+      - name: JS tests (parser, service worker version)
         run: node --test tests/*.test.mjs
       - name: Python tests (tools/textproc.py, parity with JS)
         run: python -m pytest -q tests
@@ -36,7 +36,7 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Browser smoke test (startup, voice fallback)
+      - name: Browser smoke test (startup, voice fallback, app update)
         run: |
           python3 -m http.server 8765 >/dev/null 2>&1 &
           sleep 1

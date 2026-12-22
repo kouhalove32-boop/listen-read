@@ -35,7 +35,7 @@ flowchart LR
 | 単位 | 技術 | 主なファイル | 役割 |
 |---|---|---|---|
 | Web アプリ | 素の HTML/CSS/JS（ビルドなし） | `index.html`（約1100行） | 画面、再生エンジン、テスト、記録をすべて担う |
-| Service Worker | SW | `sw.js` | アプリ本体をオフラインで使えるようにする（ネット優先、だめならキャッシュ） |
+| Service Worker | SW | `sw.js` | アプリ本体をオフラインで使えるようにする（本体は版ごとのキャッシュから、教材データはネット優先）。新しい版は裏で取得し、`src/update.js` が「更新があります」と知らせる |
 | 音声生成 | Python 3.11 / Kokoro 0.9.4 / ffmpeg | `tools/gen_audio.py`, `tools/manifest.py` | 文の分割 → 読み方の変換 → 合成 → チャンクの時刻計算 → mp3 と json を出力 |
 | Windows ラッパー | Electron 44 / electron-builder | `desktop/main.js`, `preload.js` | `app://` で同梱の Web を配信し、タスクバー連携・ズーム・ウィンドウ状態の保存を行う |
 | CI/CD | GitHub Actions | `.github/workflows/*.yml` | 音声生成とコミット、Windows 版のビルドとリリース |
@@ -130,4 +130,4 @@ flowchart TB
 | T4 | ~~Windows 版で「端末の声」が出ない~~ | — | #4 で解消（原因は起動時の初期化順のバグ。Electron は Windows の声を認識できている） |
 | T5 | 音声 10 声 × 33 問を Git に保存（188MB） | リポジトリの肥大化 | 当面は許容。増えたら Releases か LFS へ |
 | T6 | Windows 版は署名なし | SmartScreen の警告 | README で案内（費用ゼロの方針） |
-| T7 | `sw.js` のキャッシュ名が固定 | 古いファイルが残ることがある | バージョンを付けて自動更新 |
+| T7 | ~~`sw.js` のキャッシュ名が固定~~ | — | #9 で解消（本体の内容から作った版をキャッシュ名に使う。付け忘れは CI で検出） |
