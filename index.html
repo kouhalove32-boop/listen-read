@@ -141,6 +141,10 @@ pre.fmt{background:var(--bg);border:1px solid var(--line);border-radius:10px;pad
 .gloss b{font-family:var(--read);font-size:17px;display:block}
 .gloss button{border:0;background:transparent;color:var(--bg);font-size:13px;padding:6px 8px;border-radius:8px;border:1px solid currentColor;opacity:.9}
 .toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top,0px));z-index:30;background:var(--fg);color:var(--bg);padding:9px 14px;border-radius:10px;font-size:13px;max-width:90%}
+.update{position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top,0px));z-index:19;background:var(--surface);border:1px solid var(--accent);border-radius:14px;padding:10px 12px;width:min(92%,420px);display:flex;gap:8px;align-items:center;font-size:13.5px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.update span{flex:1;min-width:0}
+.update .btn{flex:none}
+body.v-test .update{display:none}
 .warn{background:var(--chip);border-radius:12px;padding:12px;font-size:13px;margin:10px 0}
 @media (max-width:440px){.brand{display:none}.tabs{margin-left:auto}.tabs button{padding:6px 10px}}
 .problist{display:grid;gap:10px;margin-top:10px}
@@ -236,7 +240,7 @@ kbd{font-family:var(--num);font-size:12px;border:1px solid var(--line);border-bo
   h1.t{font-size:1.8rem}
   .problist,.lib{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
   .gloss{left:calc(50% + var(--side)/2);bottom:140px}
-  .toast{left:calc(50% + var(--side)/2)}
+  .toast,.update{left:calc(50% + var(--side)/2)}
   /* test: passage left, questions right */
   body.v-test main{max-width:1320px}
   #v-test{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,420px);column-gap:32px;align-items:start}
@@ -255,7 +259,7 @@ kbd{font-family:var(--num);font-size:12px;border:1px solid var(--line);border-bo
     border-left:1px solid var(--line);box-shadow:none;z-index:6;padding:calc(18px + env(safe-area-inset-top,0px)) 18px 24px}
   body.v-reader .backdrop{display:none!important}
   body.v-reader .sheet .grab,body.v-reader #sheet-close{display:none}
-  body.v-reader .gloss,body.v-reader .toast{left:calc(50% + (var(--side) - var(--panel))/2)}
+  body.v-reader .gloss,body.v-reader .toast,body.v-reader .update{left:calc(50% + (var(--side) - var(--panel))/2)}
 }
 /* ultra-wide: keep the reading line comfortable, use the spare width for a vocabulary column */
 .rside{display:none}
@@ -471,6 +475,11 @@ kbd{font-family:var(--num);font-size:12px;border:1px solid var(--line);border-bo
   <button id="gl-close">閉じる</button>
 </div>
 <div class="toast" id="toast" hidden></div>
+<div class="update" id="update" role="status" hidden>
+  <span>更新があります</span>
+  <button class="btn" id="update-later">あとで</button>
+  <button class="btn pri" id="update-now">再読み込み</button>
+</div>
 <div class="help" id="help" hidden role="dialog" aria-label="キーボード操作">
   <div class="box">
     <h2>キーボード操作 <button class="btn" id="help-close">閉じる（Esc）</button></h2>
@@ -499,6 +508,7 @@ kbd{font-family:var(--num);font-size:12px;border:1px solid var(--line);border-bo
 
 <script type="module">
 import {parse, countWords} from './src/parser.js';
+import {watchUpdates} from './src/update.js';
 (async function(){
 'use strict';
 try{window.PROBS=await (await fetch('data/problems.json',{cache:'no-cache'})).json()}catch(e){window.PROBS=[]}
@@ -1118,7 +1128,11 @@ if(IS_DESK||!/iPhone|iPad|Android/.test(UA)){$('kv-note').textContent='問題集
 if(IS_DESK){$('appver').textContent='Windows版 '+(window.desktop.version||'');$('lib-where').textContent='このパソコンのアプリ内に保存されます'}
 document.body.classList.add('v-reader');
 renderReader(); applyDisplay(); updateChip(); updateSpeedNote();
-if('serviceWorker' in navigator&&!IS_DESK){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+if('serviceWorker' in navigator&&!IS_DESK){watchUpdates(apply=>{
+  $('update-now').onclick=()=>{$('update-now').disabled=true;apply()};
+  $('update-later').onclick=()=>{$('update').hidden=true};
+  $('update').hidden=false;
+}).catch(()=>{})}
 })();
 </script>
 </body>
